@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Melayu – Unit 8 Ayat Tanya</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0f766e;--pd:#115e59;--bg:#f1f5f9;--b:#cbd5e1;--m:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:#0f172a;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+.hd{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.hd small{opacity:.85}.hd h1{font-size:1.25rem}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;margin-bottom:12px}
+.hidden{display:none!important}
+label{display:block;font-weight:600;font-size:.92rem;margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:10px;font:inherit}
+input[type=checkbox]{width:auto}
+.btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--p);color:#fff}
+.btn.s{background:#e2e8f0;color:#1e293b}.btn.w{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row .btn{flex:1;min-width:100px}
+.modes{display:grid;gap:10px}.modes .btn{text-align:left;padding:14px;background:#f0fdfa;color:var(--pd);border:2px solid #99f6e4}
+.ms{font-size:1.8rem;font-weight:700;color:#be123c;margin:6px 0}.th{color:#475569;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;font-weight:600;color:var(--pd);margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:2px solid var(--b);background:#fff;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.opt.ok{border-color:#16a34a;background:#f0fdf4}.opt.no{border-color:#dc2626;background:#fef2f2}
+.w{display:inline-block}.wg,.wy,.wr{display:inline-block;padding:2px 8px;margin:2px;border-radius:8px;font-weight:700}
+.wg{background:#dcfce7;color:#166534}.wy{background:#fef9c3;color:#854d0e}.wr{background:#fee2e2;color:#991b1b}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;z-index:9}
+.note{background:#fef3c7;color:#92400e;border-radius:12px;padding:10px;font-size:.85rem;margin:10px 0}
+#radar svg{width:100%;max-width:260px;display:block;margin:0 auto}
+</style>
+</head>
+<body><div class="wrap">
+<div class="hd"><small>ภาษามลายูในชีวิตประจำวัน • 11-034-104</small><h1>🍜 Warung Melayu – Unit 8 Ayat Tanya</h1></div>
+
+<div class="card" id="setup">
+ <label>รหัสผู้เรียน (ใช้รหัสนามแฝง เช่น S001 ห้ามใช้ชื่อจริง)</label><input id="lid" placeholder="S001" maxlength="20">
+ <label>ช่วงการเรียน</label>
+ <select id="phase"><option value="practice">ฝึกฝน (practice)</option><option value="pre-test">ก่อนเรียน (pre-test)</option><option value="post-test">หลังเรียน (post-test)</option></select>
+ <label><input type="checkbox" id="rec"> บันทึกเสียงตัวเองเพื่อฟังเทียบ (บางเครื่องใช้พร้อมถอดเสียงไม่ได้)</label>
+ <label><input type="checkbox" id="cons"> ข้าพเจ้ายินยอมให้เก็บคะแนนและข้อความที่ถอดจากเสียงเพื่อการเรียนการสอนและวิจัย</label>
+ <div class="note">เสียงที่พูดถูกส่งไปถอดที่บริการของ Google • ใช้ Chrome/Edge ผ่าน HTTPS • ถ้าไม่มีเสียงอ่าน ให้ติดตั้งเสียงมลายู (ms-MY) ในเครื่อง</div>
+ <button class="btn w" onclick="start()">เริ่มเรียน</button>
+</div>
+
+<div class="card hidden" id="home">
+ <div class="top"><span id="who"></span><span id="xp"></span></div>
+ <div class="modes">
+  <button class="btn" onclick="begin('shadow')">🎙️ ฝึกพูดตาม (Shadowing)<br><small>ฟังต้นแบบ พูดตาม ได้คะแนนรายคำ</small></button>
+  <button class="btn" onclick="begin('listen')">👂 ฟังแล้วเลือกความหมาย<br><small>ฟังประโยค เลือกคำแปลไทย</small></button>
+  <button class="btn" onclick="begin('vocab')">🧩 เติมคำถาม (Kata Tanya)<br><small>apa / siapa / bila ... เลือกให้ถูก</small></button>
+ </div>
+ <h3 style="margin:14px 0 4px">ทักษะของฉัน</h3><div id="radar"></div>
+ <div class="row"><button class="btn s" onclick="exp('csv')">⬇️ CSV</button><button class="btn s" onclick="exp('json')">⬇️ JSON</button></div>
+ <div class="note" id="sync"></div>
+</div>
+
+<div class="card hidden" id="play"><div class="top"><span id="hd"></span><button class="btn s" style="padding:6px 10px" onclick="home()">ออก</button></div><div id="body"></div></div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* ===== ตั้งค่า: วาง URL ของ Apps Script (Web app) ที่นี่ ปล่อยว่าง = เก็บในเครื่อง + ดาวน์โหลด CSV ===== */
+const CONFIG={endpoint:'',unit:'Unit 8'};
+const KTG={'apa':'อะไร','siapa':'ใคร','di mana':'ที่ไหน','bila':'เมื่อไหร่','bagaimana':'อย่างไร','berapa':'เท่าไหร่','mengapa':'ทำไม','adakah':'หรือไม่ (ไหม)','yang mana':'อันไหน'};
+const ITEMS=[
+{id:'U8-01',ms:'Siapa nama awak?',th:'คุณชื่ออะไร',kt:'siapa'},
+{id:'U8-02',ms:'Apa ini?',th:'นี่คืออะไร',kt:'apa'},
+{id:'U8-03',ms:'Di mana tandas?',th:'ห้องน้ำอยู่ที่ไหน',kt:'di mana'},
+{id:'U8-04',ms:'Bila kelas bermula?',th:'ชั้นเรียนเริ่มเมื่อไหร่',kt:'bila'},
+{id:'U8-05',ms:'Berapa harga nasi lemak ini?',th:'นาซิเลอมะนี้ราคาเท่าไหร่',kt:'berapa'},
+{id:'U8-06',ms:'Bagaimana awak ke universiti?',th:'คุณไปมหาวิทยาลัยอย่างไร',kt:'bagaimana'},
+{id:'U8-07',ms:'Mengapa awak lewat?',th:'ทำไมคุณมาสาย',kt:'mengapa'},
+{id:'U8-08',ms:'Awak makan apa?',th:'คุณกินอะไร',kt:'apa'},
+{id:'U8-09',ms:'Adakah ini buku awak?',th:'นี่เป็นหนังสือของคุณหรือเปล่า',kt:'adakah'},
+{id:'U8-10',ms:'Yang mana kereta awak?',th:'คันไหนคือรถของคุณ',kt:'yang mana'}];
+const COLS=['timestamp','learner_id','unit','item_id','phase','attempt_no','transcript','target','score','word_scores','asr_confidence','response_time_ms','replay_count','hints_used','audio_file_id','device','xp','badge'];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={},run={},LOG=[],ST={listening:[],speaking:[],vocabulary:[],sentence:[]},rc=null,stream=null,mr=null,sent=0;
+try{LOG=JSON.parse(localStorage.getItem('wm_log')||'[]')}catch(e){}
+
+/* ===== ให้คะแนนการพูด: เทียบคำเป้าหมายกับข้อความที่ถอดได้ ===== */
+function sim(a,b){if(a===b)return 1;const m=a.length,n=b.length;if(!m||!n)return 0;let p=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return 1-p[n]/Math.max(m,n)}
+const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean);
+function grade(target,said){const tw=norm(target),sw=norm(said);
+ const ws=tw.map(w=>{let b=0;sw.forEach(x=>b=Math.max(b,sim(w,x)));return b>=.8?1:b>=.6?.5:0});
+ const sc=Math.round(ws.reduce((a,b)=>a+b,0)/tw.length*100);
+ const L=Array.from({length:tw.length+1},()=>Array(sw.length+1).fill(0));
+ for(let i=1;i<=tw.length;i++)for(let j=1;j<=sw.length;j++)L[i][j]=sim(tw[i-1],sw[j-1])>=.6?L[i-1][j-1]+1:Math.max(L[i-1][j],L[i][j-1]);
+ return{tw,ws,sc,ord:Math.round(L[tw.length][sw.length]/tw.length*100)}}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2800)}
+function show(v){['setup','home','play'].forEach(x=>$(x).classList.toggle('hidden',x!==v))}
+async function start(){
+ const id=$('lid').value.trim();
+ if(!/^[A-Za-z0-9_-]{2,20}$/.test(id))return toast('รหัสผู้เรียนใช้ได้เฉพาะ A-Z 0-9 _ - (2–20 ตัว)');
+ if(!$('cons').checked)return toast('ต้องติ๊กยินยอมก่อนเริ่ม');
+ S={id,phase:$('phase').value,rec:$('rec').checked,xp:0,streak:0,first:false};
+ if(S.rec){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){S.rec=false;toast('เปิดไมค์ไม่ได้ ('+e.name+')')}}
+ home()}
+function home(){stopRec();speechSynthesis.cancel();show('home');$('who').textContent=`${S.id} • ${S.phase}`;$('xp').textContent='⭐ '+S.xp+' XP';radar();
+ $('sync').textContent=CONFIG.endpoint?`ส่งข้อมูลเข้า Google Sheets แล้ว ${sent} รายการ (สำรองในเครื่อง ${LOG.length})`:'ยังไม่ได้ตั้ง endpoint – ข้อมูลเก็บในเครื่อง ดาวน์โหลด CSV แล้วนำเข้าแท็บ Attempts ได้'}
+function begin(mode){run={mode,list:shuffle([...ITEMS]),i:0,hearts:5,att:{},good:0};show('play');render()}
+const cur=()=>run.list[run.i];
+function render(){const it=cur();if(!it||(S.phase==='practice'&&run.hearts<=0))return finish();
+ run.t0=Date.now();run.rep=0;run.hint=0;run.done=false;run.conf='';run.url='';
+ $('hd').textContent=`ข้อ ${run.i+1}/${run.list.length} • ⭐${S.xp}`+(S.phase==='practice'?' • '+'❤️'.repeat(run.hearts):'');
+ let h='';
+ if(run.mode==='shadow'){
+  h=`<div class="ms">${esc(it.ms)}</div><div class="th">${esc(it.th)}</div>
+  <div class="row"><button class="btn s" onclick="say(0)">🔊 ฟัง</button><button class="btn s" onclick="say(1)">🐢 ช้า</button>${S.phase==='practice'?'<button class="btn s" onclick="hint()">💡 ใบ้</button>':''}</div>
+  <div class="row"><button class="btn" id="mic" onclick="mic()">🎙️ พูดตาม</button></div>
+  <input id="typed" placeholder="ข้อความที่ถอดได้ (พิมพ์แก้ไขได้)"><div class="row"><button class="btn s" onclick="check()">ตรวจคำตอบ</button></div>
+  <div id="hint"></div><div id="res"></div>`}
+ else{
+  let ans,opts;
+  if(run.mode==='listen'){ans=it.th;opts=shuffle([it.th,...shuffle(ITEMS.filter(x=>x!==it)).slice(0,2).map(x=>x.th)]);
+   h=`<div class="th">ฟังแล้วเลือกความหมายที่ถูกต้อง</div><div class="row"><button class="btn s" onclick="say(0)">🔊 ฟังอีกครั้ง</button><button class="btn s" onclick="say(1)">🐢 ช้า</button></div>`;setTimeout(()=>say(0),300)}
+  else{ans=it.kt;opts=shuffle([it.kt,...shuffle(Object.keys(KTG).filter(k=>k!==it.kt)).slice(0,2)]);
+   h=`<div class="ms">${esc(it.ms.replace(new RegExp(it.kt,'i'),'_____'))}</div><div class="th">${esc(it.th)}</div>`}
+  run.ans=ans;run.opts=opts;h+=opts.map((o,k)=>`<button class="opt" onclick="pick(${k})">${esc(o)}</button>`).join('')+'<div id="res"></div>'}
+ $('body').innerHTML=h}
+function say(slow){const it=cur();run.rep++;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.ms);u.lang='ms-MY';u.rate=slow?.6:.9;speechSynthesis.speak(u)}
+function hint(){run.hint++;$('hint').innerHTML=`<div class="note">💡 ${esc(cur().kt)} = ${esc(KTG[cur().kt])}</div>`}
+
+/* ===== ไมค์ + บันทึกเสียง ===== */
+function startRec(){try{if(!(S.rec&&stream))return;const ch=[];mr=new MediaRecorder(stream);mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ mr.onstop=()=>{if(ch.length){run.url=URL.createObjectURL(new Blob(ch,{type:ch[0].type}));const r=$('own');if(r)r.innerHTML=`<div style="margin-top:8px"><b>เสียงของคุณ</b><audio controls src="${run.url}" style="width:100%"></audio></div>`}};mr.start()}catch(e){}}
+function stopRec(){try{if(mr&&mr.state==='recording')mr.stop()}catch(e){}}
+function mic(){
+ if(!SR){$('typed').focus();return toast('เบราว์เซอร์นี้ไม่รองรับการถอดเสียง – พิมพ์คำตอบแทนได้')}
+ if(!rc){rc=new SR();rc.interimResults=true;rc.lang='ms-MY';
+  rc.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;const r=e.results[e.results.length-1];
+   if($('typed'))$('typed').value=t;run.conf=r[0].confidence;if(r.isFinal)check()};
+  rc.onerror=e=>toast('⚠️ ถอดเสียงไม่ได้: '+e.error+' – พิมพ์แทนได้');
+  rc.onend=()=>{if($('mic'))$('mic').textContent='🎙️ พูดตาม';stopRec()}}
+ speechSynthesis.cancel();run.t0=Date.now();startRec();
+ try{(S.rec&&stream)?rc.start(stream.getAudioTracks()[0]):rc.start();$('mic').textContent='⏹️ กำลังฟัง...'}catch(e){toast('เริ่มฟังไม่ได้ ลองกดอีกครั้ง')}}
+
+/* ===== บันทึกผลทุกครั้ง (ตรงกับหัวคอลัมน์แท็บ Attempts) ===== */
+function record(it,o){
+ const k=[S.phase,run.mode,it.id].join('|');run.att[k]=(run.att[k]||0)+1;
+ const good=o.score>=80;S.streak=good?S.streak+1:0;let badge='';
+ if(good&&!S.first){S.first=true;badge='First Question'}else if(S.streak===3)badge='Streak 3';
+ if(good)run.good++;const xp=o.mcq?(good?10:0):Math.round(o.score/10);S.xp+=xp;
+ const row={timestamp:new Date().toISOString(),learner_id:S.id,unit:CONFIG.unit,item_id:o.id||it.id,phase:S.phase,attempt_no:run.att[k],transcript:o.said,target:o.target,score:o.score,word_scores:o.ws||'',asr_confidence:o.conf===''||o.conf==null?'':Math.round(o.conf*100)/100,response_time_ms:Date.now()-run.t0,replay_count:run.rep,hints_used:run.hint,audio_file_id:'',device:(/Android|iPhone|iPad|Windows|Macintosh/.exec(navigator.userAgent)||['?'])[0],xp,badge};
+ LOG.push(row);try{localStorage.setItem('wm_log',JSON.stringify(LOG))}catch(e){}
+ if(CONFIG.endpoint)fetch(CONFIG.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row)}).then(()=>sent++).catch(()=>{});
+ if(badge)toast('🏅 เหรียญตรา: '+badge);return good}
+function nextBtn(retry){return `<div class="row">${retry?'<button class="btn s" onclick="retry()">🔁 ลองใหม่</button>':''}<button class="btn" onclick="run.i++;render()">ต่อไป ➜</button></div>`}
+function check(){const it=cur(),said=($('typed').value||'').trim();if(!said||run.done)return;run.done=true;stopRec();try{rc&&rc.stop()}catch(e){}
+ const g=grade(it.ms,said);ST.speaking.push(g.sc);ST.sentence.push(g.ord);
+ const good=record(it,{said,target:it.ms,score:g.sc,ws:g.tw.map((w,i)=>w+':'+g.ws[i]).join(','),conf:run.conf});
+ if(S.phase==='practice'&&g.sc<50)run.hearts--;
+ $('res').innerHTML=`<div style="margin-top:10px">${g.tw.map((w,i)=>`<span class="w${g.ws[i]===1?'g':g.ws[i]?'y':'r'}">${esc(w)}</span>`).join('')}</div>
+ <div style="font-size:1.3rem;font-weight:700;margin:6px 0">${g.sc} / 100 ${good?'🎉':''}</div><div class="th">ลำดับคำ ${g.ord}% • ถอดได้: ${esc(said)}</div><div id="own">${run.url?'':''}</div>${nextBtn(S.phase==='practice'&&g.sc<80)}`;
+ const r=$('own');if(run.url)r.innerHTML=`<audio controls src="${run.url}" style="width:100%"></audio>`}
+function retry(){run.done=false;run.t0=Date.now();$('typed').value='';$('res').innerHTML=''}
+function pick(k){if(run.done)return;run.done=true;const it=cur(),ok=run.opts[k]===run.ans;
+ ST[run.mode==='listen'?'listening':'vocabulary'].push(ok?100:0);
+ record(it,{said:run.opts[k],target:run.ans,score:ok?100:0,mcq:1,id:it.id+(run.mode==='listen'?'-L':'-V')});
+ if(!ok&&S.phase==='practice')run.hearts--;
+ document.querySelectorAll('.opt').forEach((b,i)=>{if(run.opts[i]===run.ans)b.classList.add('ok');else if(i===k)b.classList.add('no')});
+ $('res').innerHTML=(ok?'<b>✅ ถูกต้อง</b>':'<b>❌ เฉลย: '+esc(run.ans)+'</b>')+`<div class="th">${esc(cur().ms)} = ${esc(cur().th)}</div>`+nextBtn(0)}
+function finish(){const all=run.i>=run.list.length&&run.good===run.list.length;toast(all?'🏆 Kata Tanya Master! ถูกครบทุกข้อ':(run.hearts<=0?'หมดหัวใจแล้ว ลองใหม่นะ':'จบชุดแล้ว'));home()}
+
+function radar(){const ax=[['listening','ฟัง'],['speaking','พูด'],['vocabulary','คำศัพท์'],['sentence','ประโยค']];
+ const v=ax.map(([k])=>ST[k].length?ST[k].reduce((a,b)=>a+b,0)/ST[k].length:0);
+ const pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI/2;return[110+r*Math.cos(a),110+r*Math.sin(a)].map(n=>n.toFixed(1))};
+ let s='<svg viewBox="0 0 220 220">';[.33,.66,1].forEach(f=>s+=`<polygon points="${ax.map((_,i)=>pt(i,80*f).join(',')).join(' ')}" fill="none" stroke="#cbd5e1"/>`);
+ s+=`<polygon points="${v.map((x,i)=>pt(i,80*x/100).join(',')).join(' ')}" fill="rgba(15,118,110,.35)" stroke="#0f766e" stroke-width="2"/>`;
+ ax.forEach(([,l],i)=>{const[x,y]=pt(i,100);s+=`<text x="${x}" y="${y}" font-size="11" text-anchor="middle" dominant-baseline="middle">${l} ${Math.round(v[i])}</text>`});
+ $('radar').innerHTML=s+'</svg>'}
+function exp(t){const mine=LOG.filter(r=>r.learner_id===S.id);if(!mine.length)return toast('ยังไม่มีข้อมูล');
+ const txt=t==='json'?JSON.stringify(mine,null,1):'\ufeff'+[COLS.join(',')].concat(mine.map(r=>COLS.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download=`attempts_${S.id}.${t}`;a.click()}
+</script></body></html>
